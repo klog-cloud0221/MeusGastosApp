@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórico de Despesas Quitadas</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="avulso.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-left">
+      <a href="index.html" class="logo">💼 Meus Gastos</a>
+    </div>
+    <div class="nav-right">
+      <a href="avulso.html">Despesas Avulsas</a>
+      <a href="avulsas_quitadas.html" class="active">Histórico Quitadas</a>
+      <button id="btn-theme-toggle-nav">Alternar Tema</button>
+      <a href="#" onclick="sair()">Sair</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="card">
+      <h1>📜 Histórico de Compras Quitadas</h1>
+      <p style="color:#999; margin-top:8px;">Visualize aqui todas as compras já finalizadas e, se quiser, restaure alguma.</p>
+      <div id="listaQuitadas" style="margin-top:20px;">Carregando...</div>
+    </div>
+  </main>
+
+  <!-- Modal Detalhes Quitada -->
+  <div class="modal" id="modalDetalhesQuitada">
+    <div class="modal-content modal-detalhes">
+      <h2 id="detalheTituloQuitada">Detalhes da Compra Quitada</h2>
+      <div id="infoCompraQuitada" class="info-compra"></div>
+
+      <h3>Parcelas</h3>
+      <div id="listaParcelasQuitada" style="margin-top: 10px;"></div>
+
+      <div class="modal-actions" style="margin-top: 20px; justify-content: space-between;">
+        <button type="button" class="btn btn-secondary" onclick="fecharModalQuitada()">Fechar</button>
+        <button type="button" class="btn btn-primary quitar-btn" onclick="restaurarTransacao()">
+          ⬅ Restaurar para Ativos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      query,
+      orderBy,
+      doc,
+      setDoc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBDh-dcO0NJgBXr3eoy6XIQ5KkBmQ2_w_U",
+      authDomain: "meusgastosapp-5fd56.firebaseapp.com",
+      projectId: "meusgastosapp-5fd56",
+      storageBucket: "meusgastosapp-5fd56.firebasestorage.app",
+      messagingSenderId: "1054962983449",
+      appId: "1:1054962983449:web:3a7883b533becbad99c088"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // Tema escuro
+    const btnTheme = document.getElementById("btn-theme-toggle-nav");
+    btnTheme.addEventListener("click", () => {
+      document.body.classList.toggle("dark-theme");
+      localStorage.setItem(
+        "theme",
+        document.body.classList.contains("dark-theme") ? "dark" : "light"
+      );
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-theme");
+      }
+    });
+
+    let userId = null;
+    let quitadas = [];
+    let currentQuitadaId = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "index.html";
+      } else {
+        userId = user.uid;
+        carregarQuitadas();
+      }
+    });
+
+    async function carregarQuitadas() {
+      const lista = document.getElementById("listaQuitadas");
+      lista.innerHTML = "Carregando...";
+
+      const q = query(
+        collection(db, `usuarios/${userId}/avulsasQuitadas`),
+        orderBy("quitadoEm", "desc")
+      );
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        lista.innerHTML = "<p style='color:#999;'>Nenhuma transação quitada ainda.</p>";
+        return;
+      }
+
+      quitadas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      lista.innerHTML = "";
+      quitadas.forEach((t) => {
+        const valorParcela = (t.valorTotal / t.parcelas).toFixed(2).replace(".", ",");
+        const dataCompra = new Date(t.data).toLocaleDateString("pt-BR");
+
+        let quitadoEmStr = "";
+        if (t.quitadoEm) {
+          const dt = t.quitadoEm.toDate ? t.quitadoEm.toDate() : new Date(t.quitadoEm);
+          quitadoEmStr = dt.toLocaleDateString("pt-BR");
+        }
+
+        lista.innerHTML += `
+          <div class="transacao quitada-item">
+            <div>
+              <strong>${t.descricao}</strong>
+              <span class="responsavel-tag">${t.responsavel}</span><br>
+              <small>${dataCompra} • ${t.parcelas}x de R$ ${valorParcela}</small><br>
+              ${
+                quitadoEmStr
+                  ? `<small style="color:#8bc34a;">Quitado em: ${quitadoEmStr}</small>`
+                  : ""
+              }
+            </div>
+            <div style="text-align:right;">
+              <b style="color:var(--verde)">R$ ${t.valorTotal
+                .toFixed(2)
+                .replace(".", ",")}</b><br>
+              <button
+                class="btn btn-secondary btn-sm"
+                onclick="abrirDetalhesQuitada('${t.id}')"
+              >
+                Detalhes
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function abrirDetalhesQuitada(id) {
+      const t = quitadas.find((q) => q.id === id);
+      if (!t) return;
+      currentQuitadaId = id;
+
+      const valorParcela = t.valorTotal / t.parcelas;
+      const dataCompra = new Date(t.data).toLocaleDateString("pt-BR");
+
+      let quitadoEmStr = "";
+      if (t.quitadoEm) {
+        const dt = t.quitadoEm.toDate ? t.quitadoEm.toDate() : new Date(t.quitadoEm);
+        quitadoEmStr = dt.toLocaleDateString("pt-BR");
+      }
+
+      document.getElementById("detalheTituloQuitada").textContent = t.descricao;
+
+      document.getElementById("infoCompraQuitada").innerHTML = `
+        <div class="info-compra-item">
+          <span class="info-label">Responsável</span>
+          <span class="info-valor">${t.responsavel}</span>
+        </div>
+        <div class="info-compra-item">
+          <span class="info-label">Data da compra</span>
+          <span class="info-valor">${dataCompra}</span>
+        </div>
+        <div class="info-compra-item">
+          <span class="info-label">Valor total</span>
+          <span class="info-valor">R$ ${t.valorTotal
+            .toFixed(2)
+            .replace(".", ",")}</span>
+        </div>
+        <div class="info-compra-item">
+          <span class="info-label">Parcelamento</span>
+          <span class="info-valor">${t.parcelas}x de R$ ${valorParcela
+            .toFixed(2)
+            .replace(".", ",")}</span>
+        </div>
+        ${
+          quitadoEmStr
+            ? `<div class="info-compra-item">
+                 <span class="info-label">Quitado em</span>
+                 <span class="info-valor">${quitadoEmStr}</span>
+               </div>`
+            : ""
+        }
+      `;
+
+      gerarParcelasQuitada(t);
+      document.getElementById("modalDetalhesQuitada").classList.add("active");
+    }
+
+    function gerarParcelasQuitada(t) {
+      const lista = document.getElementById("listaParcelasQuitada");
+      lista.innerHTML = "";
+
+      const dataCompra = new Date(t.data);
+      const valorParcela = t.valorTotal / t.parcelas;
+
+      const pagasArray =
+        t.parcelasPagas && t.parcelasPagas.length
+          ? t.parcelasPagas
+          : Array.from({ length: t.parcelas }, (_, i) => i + 1);
+
+      for (let i = 1; i <= t.parcelas; i++) {
+        const vencimento = new Date(dataCompra);
+        vencimento.setMonth(vencimento.getMonth() + i);
+
+        const dataFormatada = vencimento.toLocaleDateString("pt-BR", {
+          month: "short",
+          year: "numeric",
+        });
+
+        const paga = pagasArray.includes(i);
+
+        lista.innerHTML += `
+          <div class="parcela-item ${paga ? "paga" : ""}">
+            <div class="parcela-info">
+              <div class="parcela-numero">
+                Parcela ${i}/${t.parcelas}
+                ${
+                  paga
+                    ? "<span class='parcela-status status-paga'>✓ Paga</span>"
+                    : ""
+                }
+              </div>
+              <div class="parcela-data">Mês: ${dataFormatada}</div>
+            </div>
+            <div class="parcela-valor">
+              R$ ${valorParcela.toFixed(2).replace(".", ",")}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function restaurarTransacao() {
+      if (!currentQuitadaId) return;
+      if (!confirm("Restaurar esta compra para a lista de despesas avulsas?")) return;
+
+      const t = quitadas.find((q) => q.id === currentQuitadaId);
+      if (!t) return;
+
+      // Removemos o quitadoEm ao restaurar
+      const { quitadoEm, ...dados } = t;
+
+      await setDoc(
+        doc(db, `usuarios/${userId}/avulsas/${currentQuitadaId}`),
+        dados
+      );
+      await deleteDoc(
+        doc(db, `usuarios/${userId}/avulsasQuitadas/${currentQuitadaId}`)
+      );
+
+      alert("Transação restaurada com sucesso!");
+      document.getElementById("modalDetalhesQuitada").classList.remove("active");
+      currentQuitadaId = null;
+      carregarQuitadas();
+    }
+
+    function fecharModalQuitada() {
+      document.getElementById("modalDetalhesQuitada").classList.remove("active");
+      currentQuitadaId = null;
+    }
+
+    // Exporta funções para HTML
+    window.abrirDetalhesQuitada = abrirDetalhesQuitada;
+    window.restaurarTransacao = restaurarTransacao;
+    window.fecharModalQuitada = fecharModalQuitada;
+
+    window.sair = async () => {
+      await signOut(auth);
+      window.location.href = "index.html";
+    };
+  </script>
+</body>
+</html>

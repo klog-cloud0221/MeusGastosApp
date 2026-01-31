@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Gastos Anual</title>
+  <link rel="stylesheet" href="style.css" />
+  <link
+    href="https://fonts.googleapis.com/css?family=Inconsolata|Lato:300,400,700"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <!-- Cabeçalho fixo -->
+  <header id="header">
+    <nav class="links" style="--items: 8">
+      <span id="user-info">Carregando...</span>
+
+      <select id="ano-select" title="Selecione o ano do planejamento"></select>
+
+      <button
+        id="btn-new-year"
+        title="Disponível apenas em dezembro (e no ano atual selecionado)"
+      >
+        Criar próximo ano
+      </button>
+
+      <!-- Abre o modal de adicionar despesa -->
+      <button id="btn-open-add-despesa">+ Adicionar Despesa</button>
+
+      <button id="btn-settings">Configurações</button>
+      <a href="avulso.html">Despesas Avulsas</a>
+      <button id="btn-logout">Sair</button>
+      <button id="btn-theme-toggle-nav">Alternar Tema</button>
+
+      <span class="line"></span>
+    </nav>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main>
+    <!-- Tela de login -->
+    <div id="auth-ui">
+      <h1>Entrar na sua conta</h1>
+      <form id="auth-form">
+        <input type="email" id="auth-email" placeholder="E-mail" required />
+        <input type="password" id="auth-password" placeholder="Senha" required />
+        <button type="submit" class="btn-primary">Entrar</button>
+      </form>
+    </div>
+
+    <!-- Aplicativo principal -->
+    <div id="app-container" style="display: none;">
+      <h2>Planejamento Anual</h2>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Venc.</th>
+              <th>Despesa</th>
+              <th>Janeiro</th>
+              <th>Fevereiro</th>
+              <th>Março</th>
+              <th>Abril</th>
+              <th>Maio</th>
+              <th>Junho</th>
+              <th>Julho</th>
+              <th>Agosto</th>
+              <th>Setembro</th>
+              <th>Outubro</th>
+              <th>Novembro</th>
+              <th>Dezembro</th>
+              <th>Soma-Ano</th>
+            </tr>
+          </thead>
+
+          <tbody id="lista-despesas"></tbody>
+          <tfoot id="lista-soma-mes"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===========================
+         Modal: Adicionar Despesa
+         =========================== -->
+    <div id="add-despesa-modal" class="modal-container" style="display: none;">
+      <div class="modal-content">
+        <h3>Adicionar Despesa</h3>
+
+        <form id="form-despesa">
+          <input
+            type="number"
+            id="vencimento"
+            placeholder="Dia Vencimento"
+            min="1"
+            max="31"
+            required
+          />
+
+          <input
+            type="text"
+            id="descricao"
+            placeholder="Descrição da Despesa"
+            required
+          />
+
+          <input
+            type="text"
+            id="valor"
+            placeholder="Valor (ex: 1.200,40)"
+            required
+          />
+
+          <div class="checkbox-container" style="display:flex; gap:10px; align-items:center; margin: 10px 0;">
+            <label for="isRecorrente">Despesa Recorrente?</label>
+            <input type="checkbox" id="isRecorrente" />
+          </div>
+
+          <select id="mes-unico" disabled>
+            <option value="janeiro">Janeiro</option>
+            <option value="fevereiro">Fevereiro</option>
+            <option value="março">Março</option>
+            <option value="abril">Abril</option>
+            <option value="maio">Maio</option>
+            <option value="junho">Junho</option>
+            <option value="julho">Julho</option>
+            <option value="agosto">Agosto</option>
+            <option value="setembro">Setembro</option>
+            <option value="outubro">Outubro</option>
+            <option value="novembro">Novembro</option>
+            <option value="dezembro">Dezembro</option>
+          </select>
+
+          <div class="modal-actions" style="margin-top: 12px;">
+            <button type="button" class="btn-secondary" id="btn-close-add-despesa">Fechar</button>
+            <button type="submit" class="btn-primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===========================
+         Modal: Ações da Célula
+         =========================== -->
+    <div id="cell-actions-modal" class="modal-container" style="display: none;">
+      <div class="modal-content">
+        <h3 id="cell-modal-title">Ações</h3>
+
+        <!-- ✅ obrigatório (o app.js preenche aqui) -->
+        <div id="cell-modal-info" style="margin-bottom: 12px;"></div>
+
+        <label for="cell-novo-valor" style="display:block; margin: 8px 0 6px;">
+          Novo valor (R$)
+        </label>
+        <input id="cell-novo-valor" type="text" placeholder="Ex: 120,50" />
+
+        <div class="modal-actions" style="margin-top: 12px;">
+          <button type="button" class="btn-primary" id="btn-cell-salvar">Salvar valor</button>
+          <button type="button" class="btn-secondary" id="btn-cell-zerar">Zerar mês</button>
+          <button type="button" class="btn-secondary" id="btn-cell-toggle-pago">Marcar/Desmarcar pago</button>
+
+          <!-- 🔶 Arquivar (reversível) -->
+          <button type="button" class="btn-warning" id="btn-cell-arquivar">Arquivar despesa</button>
+
+          <!-- 🔴 Excluir (definitivo) -->
+          <button type="button" class="btn-danger" id="btn-cell-excluir">Excluir despesa</button>
+
+          <button type="button" class="btn-secondary" id="btn-cell-fechar">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===========================
+         Modal: Configurações
+         =========================== -->
+    <div id="settings-modal" class="modal-container" style="display: none;">
+      <div class="modal-content">
+        <h3>Configurações</h3>
+
+        <!-- o app.js usa esse botão -->
+        <button id="btn-reset-data" class="btn-warning" style="width: 100%; margin: 10px 0;">
+          Excluir Dados do Ano Selecionado
+        </button>
+
+        <hr style="width: 100%; border-color: var(--border-color); margin: 14px 0;" />
+
+        <h4>Gerenciar Despesas Arquivadas (Ano Selecionado)</h4>
+        <div id="arquivadas-list" style="margin-top: 10px;"></div>
+
+        <div class="modal-actions" style="margin-top: 14px;">
+          <button id="btn-close-modal" class="btn-secondary">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Script principal -->
+  <script src="app.js" type="module"></script>
+</body>
+</html>

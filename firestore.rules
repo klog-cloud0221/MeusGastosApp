@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==== USUÁRIOS ====
+    match /usuarios/{userId} {
+      
+      // ==== DESPESAS FIXAS / RECORRENTES ====
+      match /despesas/{despesaId} {
+        allow read, write, update, delete: if request.auth.uid == userId;
+      }
+
+      // ==== DESPESAS AVULSAS ====
+      match /avulsas/{avulsaId} {
+        allow read, write, update, delete: if request.auth.uid == userId;
+      }
+
+      // ==== Subcoleções futuras ====
+      match /{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+    }
+  }
+}

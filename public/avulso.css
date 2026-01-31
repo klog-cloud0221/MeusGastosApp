@@ -1,0 +1,452 @@
+/* =========================================
+   AVULSO.CSS (UNIFICADO COM style.css)
+   - Usa variáveis do style.css
+   - Mantém layout moderno do avulso
+   ========================================= */
+
+/* fallback caso style.css não carregue por algum motivo */
+:root {
+  --roxo: #8a05be;
+  --roxo-escuro: #6d0498;
+  --verde: #4caf50;
+  --laranja: #ff9800;
+  --azul: #1976d2;
+
+  --bg-color: #f4f4f4;
+  --text-color: #333;
+  --card-bg: #fff;
+  --border-color: #ccc;
+  --primary-color: var(--roxo);
+  --primary-color-dark: var(--roxo-escuro);
+}
+
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* BASE */
+body {
+  font-family: "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* NAVBAR (somente do avulso) */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.10);
+}
+
+.nav .logo {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.nav a {
+  text-decoration: none;
+  color: var(--text-color);
+  margin-left: 18px;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+
+.nav a.active {
+  color: var(--primary-color);
+  border-bottom: 2px solid var(--primary-color);
+  border-radius: 0;
+}
+
+.nav a:hover {
+  color: var(--primary-color);
+}
+
+.nav button {
+  margin-left: 14px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 6px 14px;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.nav button:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* LAYOUT */
+.container {
+  max-width: 520px;
+  margin: 26px auto;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+
+/* CABEÇALHO */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  font-size: 24px;
+  color: var(--text-color);
+}
+
+/* BOTÃO ADD */
+.btn-add {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 800;
+  transition: filter 0.2s;
+}
+
+.btn-add:hover {
+  filter: brightness(0.95);
+}
+
+/* FATURA */
+.fatura-summary {
+  text-align: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 20px;
+}
+
+.fatura-label {
+  color: color-mix(in srgb, var(--text-color) 60%, transparent);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.fatura-valor {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--primary-color);
+  margin-bottom: 12px;
+}
+
+.fatura-vencimento {
+  color: color-mix(in srgb, var(--text-color) 75%, transparent);
+  font-size: 14px;
+}
+
+.vencimento-destaque {
+  color: var(--primary-color);
+  font-weight: 800;
+}
+
+/* LISTA / FILTRO */
+.transacoes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.transacoes-header h2 {
+  font-size: 18px;
+  color: var(--text-color);
+}
+
+.filtro {
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+/* TRANSAÇÕES */
+.transacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.18s, padding 0.18s, margin 0.18s;
+  cursor: pointer;
+}
+
+.transacao:hover {
+  background: color-mix(in srgb, var(--card-bg) 80%, #000 20%);
+  margin: 0 -24px;
+  padding: 16px 24px;
+  border-radius: 12px;
+}
+
+.transacao:last-child {
+  border-bottom: none;
+}
+
+.transacao-titulo {
+  font-size: 15px;
+  color: var(--text-color);
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.transacao-detalhes {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--text-color) 60%, transparent);
+}
+
+.transacao-valor {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text-color);
+}
+
+/* TAG RESPONSÁVEL */
+.responsavel-tag {
+  display: inline-block;
+  background: color-mix(in srgb, var(--azul) 15%, transparent);
+  color: var(--azul);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  margin-left: 8px;
+  font-weight: 800;
+}
+
+/* TRANSACOES QUITADAS (histórico) */
+.transacao.quitada-item {
+  cursor: default;
+}
+
+.transacao.quitada-item:hover {
+  background: transparent;
+  margin: 0;
+  padding: 16px 0;
+  border-radius: 0;
+}
+
+/* MODAL (avulso usa .modal, não conflita com .modal-container do anual) */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-content {
+  background: var(--card-bg);
+  color: var(--text-color);
+  padding: 24px 28px;
+  border-radius: 20px;
+  max-width: 420px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+}
+
+.modal-detalhes {
+  max-width: 520px;
+}
+
+.modal-content h2 {
+  margin-bottom: 16px;
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--text-color) 70%, transparent);
+  margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+/* BOTÕES */
+.btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: filter 0.18s, transform 0.08s;
+}
+
+.btn:active {
+  transform: scale(0.99);
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  filter: brightness(0.95);
+}
+
+.btn-secondary {
+  background: color-mix(in srgb, var(--text-color) 18%, transparent);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  filter: brightness(0.98);
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* QUITAR */
+.quitar-btn {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+/* INFO COMPRA */
+.info-compra {
+  background: color-mix(in srgb, var(--card-bg) 80%, #000 20%);
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  border: 1px solid var(--border-color);
+}
+
+.info-compra-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.info-label {
+  color: color-mix(in srgb, var(--text-color) 70%, transparent);
+}
+
+.info-valor {
+  color: var(--text-color);
+  font-weight: 900;
+}
+
+/* PARCELAS */
+.parcela-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card-bg) 80%, #000 20%);
+  transition: all 0.18s;
+  border: 1px solid var(--border-color);
+}
+
+.parcela-item.paga {
+  background: color-mix(in srgb, var(--verde) 18%, var(--card-bg));
+}
+
+.parcela-info { flex: 1; }
+
+.parcela-numero {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text-color);
+  margin-bottom: 4px;
+}
+
+.parcela-data {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--text-color) 60%, transparent);
+}
+
+.parcela-valor {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text-color);
+  margin-right: 10px;
+}
+
+.parcela-status {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  margin-left: 6px;
+  font-weight: 900;
+}
+
+.status-paga {
+  background: var(--verde);
+  color: #fff;
+}
+
+/* Dark theme (já usado no app principal) */
+body.dark-theme {
+  background: var(--bg-color);
+}
